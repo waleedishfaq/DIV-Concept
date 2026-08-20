@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The &lt;div&gt; Element — Slide Deck</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #12161d;
+            --panel: #161b22;
+            --border: #262c36;
+            --border-soft: #1f242c;
+            --text: #c9d1d9;
+            --text-dim: #7d8590;
+            --text-faint: #4d5563;
+            --gold: #e3b341;
+            --gold-dim: #8a6a24;
+            --blue: #79c0ff;
+            --green: #7ee787;
+            --orange: #ffa657;
+            --pink: #ff7b72;
+            --purple: #d2a8ff;
+            --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            overflow: hidden;
+        }
+
+        @font-face {}
+
+        #deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 56px 8vw 90px;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-inner {
+            width: 100%;
+            max-width: 1080px;
+        }
+
+        /* chrome: top bar mimicking an editor tab */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 10px;
+            z-index: 50;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .dots span:nth-child(1) {
+            background: #ff5f56;
+        }
+
+        .dots span:nth-child(2) {
+            background: #ffbd2e;
+        }
+
+        .dots span:nth-child(3) {
+            background: #27c93f;
+        }
+
+        .filename {
+            color: var(--text-dim);
+        }
+
+        .filename b {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .eyebrow::before {
+            content: "</>";
+            color: var(--text-faint);
+        }
+
+        h1 {
+            font-size: clamp(30px, 4.6vw, 52px);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -.01em;
+            margin-bottom: 16px;
+        }
+
+        h1 .tag {
+            font-family: var(--mono);
+            color: var(--blue);
+        }
+
+        h2 {
+            font-size: clamp(22px, 3.2vw, 34px);
+            font-weight: 700;
+            margin-bottom: 22px;
+            letter-spacing: -.01em;
+        }
+
+        p.lead {
+            font-size: 17px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            max-width: 640px;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 34px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .grid2.rev {
+            direction: rtl;
+        }
+
+        .grid2.rev>* {
+            direction: ltr;
+        }
+
+        ul.points {
+            list-style: none;
+        }
+
+        ul.points li {
+            position: relative;
+            padding-left: 26px;
+            margin-bottom: 14px;
+            font-size: 15.5px;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        ul.points li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+        }
+
+        ul.points b {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        ul.points code {
+            color: var(--blue);
+        }
+
+        code,
+        .code {
+            font-family: var(--mono);
+        }
+
+        .codeblock {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            font-family: var(--mono);
+            font-size: 13.2px;
+            line-height: 1.7;
+            overflow: auto;
+            color: var(--text);
+        }
+
+        .codeblock .c1 {
+            color: var(--pink);
+        }
+
+        .codeblock .c2 {
+            color: var(--blue);
+        }
+
+        .codeblock .c3 {
+            color: var(--green);
+        }
+
+        .codeblock .c4 {
+            color: var(--orange);
+        }
+
+        .codeblock .c5 {
+            color: var(--text-faint);
+        }
+
+        .codeblock .c6 {
+            color: var(--purple);
+        }
+
+        /* box-model diagram made of literal nested divs */
+        .boxmodel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .bm-margin {
+            background: repeating-linear-gradient(45deg, #3a2e10, #3a2e10 6px, #2a230d 6px, #2a230d 12px);
+            border: 1px dashed var(--gold-dim);
+            padding: 26px;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .bm-border {
+            background: #2b2110;
+            border: 2px solid var(--gold);
+            padding: 22px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .bm-padding {
+            background: #1e3a2f;
+            border: 1px dashed #3f7a5c;
+            padding: 22px;
+            position: relative;
+        }
+
+        .bm-content {
+            background: #123a52;
+            border: 1px solid var(--blue);
+            padding: 26px 40px;
+            color: var(--blue);
+            font-family: var(--mono);
+            font-size: 13px;
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .bm-label {
+            position: absolute;
+            top: 4px;
+            left: 8px;
+            font-family: var(--mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            opacity: .75;
+        }
+
+        .bm-margin .bm-label {
+            color: var(--gold);
+        }
+
+        .bm-padding .bm-label {
+            color: #5fd39a;
+        }
+
+        /* generic diagram box (used for example wireframes) */
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .db {
+            border: 1.5px dashed var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-faint);
+            position: relative;
+        }
+
+        .db>.tag {
+            position: absolute;
+            top: -9px;
+            left: 10px;
+            background: var(--surface);
+            padding: 0 6px;
+            font-size: 10px;
+            letter-spacing: .03em;
+        }
+
+        .db.gold {
+            border-color: var(--gold-dim);
+        }
+
+        .db.gold>.tag {
+            color: var(--gold);
+        }
+
+        .db.blue {
+            border-color: #2e5a7a;
+        }
+
+        .db.blue>.tag {
+            color: var(--blue);
+        }
+
+        .db.green {
+            border-color: #2f5a45;
+        }
+
+        .db.green>.tag {
+            color: var(--green);
+        }
+
+        .db.pink {
+            border-color: #6a2e33;
+        }
+
+        .db.pink>.tag {
+            color: var(--pink);
+        }
+
+        .db.orange {
+            border-color: #6a4a24;
+        }
+
+        .db.orange>.tag {
+            color: var(--orange);
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row>.db {
+            flex: 1;
+        }
+
+        .h {
+            height: 26px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            margin-right: 6px;
+        }
+
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            background: linear-gradient(0deg, rgba(13, 17, 23, .95), rgba(13, 17, 23, 0));
+            z-index: 50;
+        }
+
+        .navbtn {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color .15s, color .15s;
+        }
+
+        .navbtn:hover {
+            border-color: var(--gold-dim);
+            color: var(--gold);
+        }
+
+        .navbtn:disabled {
+            opacity: .3;
+            cursor: default;
+        }
+
+        .track {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .track .d {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background .2s, transform .2s;
+        }
+
+        .track .d.on {
+            background: var(--gold);
+            transform: scale(1.4);
+        }
+
+        .counter {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-faint);
+        }
+
+        .signature {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-faint);
+            margin-top: 26px;
+        }
+
+        .signature .g {
+            color: var(--gold);
+        }
+
+        @media (max-width:760px) {
+            .grid2 {
+                grid-template-columns: 1fr;
+            }
+
+            .slide {
+                padding: 40px 6vw 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="filename">div-concept<b>.slides</b></div>
+    </div>
+
+    <div id="deck">
+
+        <!-- 1: Title -->
+        <section class="slide active">
+            <div class="slide-inner" style="text-align:center;">
+                <div class="eyebrow" style="justify-content:center;">html structure fundamentals</div>
+                <h1>The <span class="tag">&lt;div&gt;</span> Element</h1>
+                <p class="lead" style="margin:0 auto 28px;">A deep dive into HTML's generic container — what it is, why
+                    it exists, and how real layouts are built out of it, block by block.</p>
+                <div class="codeblock" style="display:inline-block; text-align:left;">
+                    <span class="c5">&lt;!-- the most-used tag on the web --&gt;</span>
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                        class="c3">"container"</span><span class="c1">&gt;</span>
+                    ...
+                    <span class="c1">&lt;/div&gt;</span>
+                </div>
+                <div class="signature">15 slides · <span class="g">waleedcodes</span> · frontend fundamentals</div>
+            </div>
+        </section>
+
+        <!-- 2: What is a div -->
+        <section class="slide">
+            <div class="slide-inner grid2">
+                <div>
+                    <div class="eyebrow">01 · definition</div>
+                    <h2>What is a <span style="font-family:var(--mono); color:var(--blue);">&lt;div&gt;</span>?</h2>
+                    <ul class="points">
+                        <li><b>div</b> = <b>division</b>. A generic, block-level container element with no inherent
+                            meaning.</li>
+                        <li>It carries <b>no default styling</b> — no font weight, no color, no semantics.</li>
+                        <li>Its only job is to <b>group content</b> so you can style or script that group as one unit.
+                        </li>
+                        <li>Introduced to give developers a "blank box" — everything visual comes from
+                            <code>class</code>, <code>id</code>, or CSS you apply.</li>
+                    </ul>
+                </div>
+                <div class="codeblock">
+                    <span class="c1">&lt;div&gt;</span>
+                    <span class="c1">&lt;p&gt;</span>Just text in a box.<span class="c1">&lt;/p&gt;</span>
+                    <span class="c1">&lt;/div&gt;</span>
+
+                    <span class="c5">/* renders with zero visual */</span>
+                    <span class="c5">/* style of its own */</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3: Why use div -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">02 · purpose</div>
+                <h2>Why use a div at all?</h2>
+                <div class="grid2">
+                    <ul class="points">
+                        <li><b>Grouping</b> — bundle related elements (image + title + text) into one logical unit.</li>
+                        <li><b>Layout scaffolding</b> — the box that Flexbox / Grid / positioning actually acts on.</li>
+                        <li><b>Styling hook</b> — attach a <code>class</code> once, style dozens of children
+                            consistently.</li>
+                        <li><b>JS targeting</b> — a stable container to <code>querySelector</code>, toggle, animate, or
+                            mount components into.</li>
+                        <li><b>No semantic baggage</b> — when no existing tag (<code>header</code>, <code>nav</code>,
+                            <code>article</code>) truly fits, div doesn't lie about meaning.</li>
+                    </ul>
+                    <div class="diagram">
+                        <div class="db gold"><span class="tag">div.wrapper</span>
+                            <div class="row" style="margin-top:14px;">
+                                <div class="db blue h"><span class="tag">img</span></div>
+                                <div class="db green h"><span class="tag">p</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4: div vs semantic -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">03 · comparison</div>
+                <h2>div vs. semantic elements</h2>
+                <div class="grid2">
+                    <div class="diagram">
+                        <div class="db pink"><span class="tag">div (generic)</span>
+                            <div style="font-size:11px; color:var(--text-faint); padding:6px 2px;">no meaning · pure
+                                structure</div>
+                        </div>
+                        <div class="db blue"><span class="tag">header</span></div>
+                        <div class="db green"><span class="tag">nav</span></div>
+                        <div class="db orange"><span class="tag">main &gt; article</span></div>
+                        <div class="db gold"><span class="tag">footer</span></div>
+                    </div>
+                    <ul class="points">
+                        <li>Use <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>,
+                            <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code> when
+                            the role of that region is <b>real</b> and matters for accessibility/SEO.</li>
+                        <li>Fall back to <code>&lt;div&gt;</code> for <b>pure layout</b> — a flex row, a grid cell, a
+                            spacing wrapper — where no semantic role exists.</li>
+                        <li>Rule of thumb: <b>semantic first, div for the leftover structure.</b></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5: Box model diagram -->
+        <section class="slide">
+            <div class="slide-inner" style="text-align:center;">
+                <div class="eyebrow" style="justify-content:center;">04 · anatomy</div>
+                <h2>Every div is a box</h2>
+                <div class="boxmodel">
+                    <div class="bm-margin"><span class="bm-label">margin</span>
+                        <div class="bm-border"><span class="bm-label" style="color:var(--gold);">border</span>
+                            <div class="bm-padding"><span class="bm-label">padding</span>
+                                <div class="bm-content">content<br><span style="opacity:.6;">width × height</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="lead" style="margin:18px auto 0;">This is the <b style="color:var(--gold);">CSS box model</b>
+                    — margin, border, padding, content — and it applies to every single <code
+                        style="color:var(--blue);">&lt;div&gt;</code> you write.</p>
+            </div>
+        </section>
+
+        <!-- 6: Example 1 - Card -->
+        <section class="slide">
+            <div class="slide-inner grid2">
+                <div>
+                    <div class="eyebrow">example 1 · card component</div>
+                    <h2>Card layout</h2>
+                    <p class="lead">A card is one outer <code>div</code> grouping an image div, a title, and text — the
+                        classic "compose small boxes into a unit" pattern.</p>
+                </div>
+                <div class="codeblock">
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span class="c3">"card"</span><span
+                        class="c1">&gt;</span>
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                        class="c3">"card-img"</span><span class="c1">&gt;&lt;/div&gt;</span>
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                        class="c3">"card-body"</span><span class="c1">&gt;</span>
+                    <span class="c1">&lt;h3&gt;</span>Title<span class="c1">&lt;/h3&gt;</span>
+                    <span class="c1">&lt;p&gt;</span>Description text<span class="c1">&lt;/p&gt;</span>
+                    <span class="c1">&lt;/div&gt;</span>
+                    <span class="c1">&lt;/div&gt;</span>
+                </div>
+            </div>
+            <div class="diagram" style="max-width:420px; margin-top:20px;">
+                <div class="db gold"><span class="tag">div.card</span>
+                    <div class="db blue h" style="margin-top:16px;"><span class="tag">div.card-img</span></div>
+                    <div class="db green" style="margin-top:16px;"><span class="tag">div.card-body</span>
+                        <div style="font-size:11px; color:var(--text-faint); padding-top:12px;">h3 · p</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7: Example 2 - Navbar -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">example 2 · navigation bar</div>
+                <h2>Navbar with flexbox divs</h2>
+                <div class="grid2">
+                    <div class="codeblock">
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"navbar"</span><span class="c1">&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"logo"</span><span class="c1">&gt;</span>Brand<span
+                            class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"links"</span><span class="c1">&gt;</span>
+                        <span class="c1">&lt;a&gt;</span>Home<span class="c1">&lt;/a&gt;</span>
+                        <span class="c1">&lt;a&gt;</span>About<span class="c1">&lt;/a&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+
+                        <span class="c5">.navbar { display: flex;</span>
+                        <span class="c5"> justify-content: space-between; }</span>
+                    </div>
+                    <div class="diagram">
+                        <div class="db gold"><span class="tag">div.navbar — display:flex</span>
+                            <div class="row" style="margin-top:16px;">
+                                <div class="db blue h" style="flex:0 0 30%;"><span class="tag">div.logo</span></div>
+                                <div class="db green h" style="flex:1;"><span class="tag">div.links</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8: Example 3 - Grid layout -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">example 3 · page skeleton</div>
+                <h2>Full layout with CSS Grid</h2>
+                <div class="grid2">
+                    <div class="diagram">
+                        <div class="db gold"><span class="tag">div.page — display:grid</span>
+                            <div style="margin-top:16px;">
+                                <div class="db blue h"><span class="tag">div.header</span></div>
+                                <div class="row" style="margin-top:8px;">
+                                    <div class="db orange h" style="flex:0 0 25%;"><span class="tag">div.sidebar</span>
+                                    </div>
+                                    <div class="db green h" style="flex:1;"><span class="tag">div.content</span></div>
+                                </div>
+                                <div class="db pink h" style="margin-top:8px;"><span class="tag">div.footer</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="points">
+                        <li>Four sibling <code>div</code>s become <b>grid areas</b> — header, sidebar, content, footer.
+                        </li>
+                        <li>The parent div defines the grid; children just declare which area they occupy.</li>
+                        <li>This is how most dashboards, admin panels, and app shells are structured under the hood.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9: Example 4 - Form -->
+        <section class="slide">
+            <div class="slide-inner grid2">
+                <div>
+                    <div class="eyebrow">example 4 · form wrapper</div>
+                    <h2>Grouping form fields</h2>
+                    <p class="lead">Each <code>div.form-group</code> pairs a label with its input so spacing and error
+                        states can be controlled per-field.</p>
+                </div>
+                <div class="codeblock">
+                    <span class="c1">&lt;form&gt;</span>
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                        class="c3">"form-group"</span><span class="c1">&gt;</span>
+                    <span class="c1">&lt;label&gt;</span>Email<span class="c1">&lt;/label&gt;</span>
+                    <span class="c1">&lt;input</span> <span class="c4">type</span>=<span class="c3">"email"</span><span
+                        class="c1">/&gt;</span>
+                    <span class="c1">&lt;/div&gt;</span>
+                    <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                        class="c3">"form-group"</span><span class="c1">&gt;</span>
+                    <span class="c1">&lt;label&gt;</span>Password<span class="c1">&lt;/label&gt;</span>
+                    <span class="c1">&lt;input</span> <span class="c4">type</span>=<span
+                        class="c3">"password"</span><span class="c1">/&gt;</span>
+                    <span class="c1">&lt;/div&gt;</span>
+                    <span class="c1">&lt;/form&gt;</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10: Example 5 - Modal -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">example 5 · overlay / modal</div>
+                <h2>Modal built from stacked divs</h2>
+                <div class="grid2">
+                    <div class="codeblock">
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"overlay"</span><span class="c1">&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"modal"</span><span class="c1">&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"modal-header"</span><span class="c1">&gt;</span>...<span
+                            class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"modal-body"</span><span class="c1">&gt;</span>...<span
+                            class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+
+                        <span class="c5">.overlay { position: fixed; inset: 0; }</span>
+                        <span class="c5">.modal { position: relative; }</span>
+                    </div>
+                    <div class="diagram">
+                        <div class="db pink"><span class="tag">div.overlay — position:fixed</span>
+                            <div class="db gold" style="margin-top:14px;"><span class="tag">div.modal</span>
+                                <div class="db blue h" style="margin-top:12px;"><span
+                                        class="tag">div.modal-header</span></div>
+                                <div class="db green h" style="margin-top:8px;"><span class="tag">div.modal-body</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11: Nesting divs / DOM tree -->
+        <section class="slide">
+            <div class="slide-inner" style="text-align:center;">
+                <div class="eyebrow" style="justify-content:center;">05 · nesting</div>
+                <h2>Divs nest to build a tree</h2>
+                <div class="diagram" style="max-width:520px; margin:0 auto; text-align:left;">
+                    <div class="db gold"><span class="tag">div#app</span>
+                        <div style="margin-top:14px; padding-left:16px;">
+                            <div class="db blue h"><span class="tag">div.header</span></div>
+                            <div class="db green" style="margin-top:8px;"><span class="tag">div.main</span>
+                                <div style="margin-top:12px; padding-left:16px;">
+                                    <div class="db orange h"><span class="tag">div.card</span></div>
+                                    <div class="db orange h" style="margin-top:8px;"><span class="tag">div.card</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="db pink h" style="margin-top:8px;"><span class="tag">div.footer</span></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="lead" style="margin:20px auto 0;">Every nested div becomes a node in the <b
+                        style="color:var(--gold);">DOM tree</b> — this is exactly what browser DevTools shows you in the
+                    Elements panel.</p>
+            </div>
+        </section>
+
+        <!-- 12: id vs class / naming structure -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">06 · structure conventions</div>
+                <h2>class, id — and naming divs well</h2>
+                <div class="grid2">
+                    <ul class="points">
+                        <li><code>class</code> → reusable style hook, can repeat many times on a page.</li>
+                        <li><code>id</code> → one unique target, used for anchors or single JS mount points.</li>
+                        <li>Name divs by <b>role</b>, not appearance: <code>.card</code> not <code>.gray-box</code>.
+                        </li>
+                        <li>Common convention (BEM-style): <code>.block__element--modifier</code>.</li>
+                    </ul>
+                    <div class="codeblock">
+                        <span class="c1">&lt;div</span> <span class="c4">id</span>=<span class="c3">"root"</span><span
+                            class="c1">&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span class="c3">"card
+                            card--featured"</span><span class="c1">&gt;</span>
+                        <span class="c1">&lt;div</span> <span class="c4">class</span>=<span
+                            class="c3">"card__body"</span><span class="c1">&gt;</span>...<span
+                            class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+                        <span class="c1">&lt;/div&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 13: Common mistakes / div soup -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">07 · pitfalls</div>
+                <h2>Avoiding "div soup"</h2>
+                <ul class="points">
+                    <li><b>Over-nesting</b> — wrapping a single child in 3+ divs "just in case" bloats the DOM and hurts
+                        performance/readability.</li>
+                    <li><b>Div-for-everything</b> — using <code>&lt;div&gt;</code> where <code>&lt;button&gt;</code>,
+                        <code>&lt;a&gt;</code>, or <code>&lt;ul&gt;</code> would be more correct and accessible.</li>
+                    <li><b>No naming discipline</b> — dozens of unlabeled <code>&lt;div&gt;</code>s make CSS and
+                        debugging painful.</li>
+                    <li><b>Ignoring semantics entirely</b> — hurts screen readers and SEO when every region is a
+                        nameless div.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 14: Summary / cheatsheet -->
+        <section class="slide">
+            <div class="slide-inner">
+                <div class="eyebrow">08 · cheatsheet</div>
+                <h2>Div, summarized</h2>
+                <div class="grid2">
+                    <ul class="points">
+                        <li><span class="badge">block-level</span> takes full width, starts a new line by default.</li>
+                        <li><span class="badge">no semantics</span> — meaning comes only from class/id/context.</li>
+                        <li><span class="badge">the layout unit</span> for Flexbox, Grid, and positioning.</li>
+                        <li><span class="badge">nest freely</span> — but name and structure with intent.</li>
+                    </ul>
+                    <div class="codeblock">
+                        <span class="c5">// mental model</span>
+                        <span class="c2">div</span> = <span class="c3">"empty box"</span>
+                        + <span class="c4">class/id</span> <span class="c5">// for styling</span>
+                        + <span class="c6">CSS</span> <span class="c5">// for layout</span>
+                        + <span class="c1">children</span> <span class="c5">// for content</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 15: Thanks -->
+        <section class="slide">
+            <div class="slide-inner" style="text-align:center;">
+                <div class="eyebrow" style="justify-content:center;">end of deck</div>
+                <h1 style="font-size:clamp(28px,4vw,44px);">Now go build with <span class="tag">&lt;div&gt;</span></h1>
+                <p class="lead" style="margin:0 auto;">Every layout you've ever used — cards, navbars, modals,
+                    dashboards — is div boxes, styled with intent.</p>
+                <div class="signature">Thanks for watching · <span class="g">waleedcodes</span></div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="footer-nav">
+        <button class="navbtn" id="prevBtn">← prev</button>
+        <div class="track" id="track"></div>
+        <div class="counter"><span id="curNum">1</span> / <span id="totalNum"></span></div>
+        <button class="navbtn" id="nextBtn">next →</button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        let idx = 0;
+
+        const track = document.getElementById('track');
+        const curNum = document.getElementById('curNum');
+        const totalNum = document.getElementById('totalNum');
+        totalNum.textContent = total;
+
+        for (let i = 0; i < total; i++) {
+            const d = document.createElement('div');
+            d.className = 'd' + (i === 0 ? ' on' : '');
+            d.addEventListener('click', () => go(i));
+            track.appendChild(d);
+        }
+        const dots = track.querySelectorAll('.d');
+
+        function render() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+            dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+            curNum.textContent = idx + 1;
+            document.getElementById('prevBtn').disabled = idx === 0;
+            document.getElementById('nextBtn').disabled = idx === total - 1;
+        }
+        function go(n) {
+            idx = Math.max(0, Math.min(total - 1, n));
+            render();
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => go(idx - 1));
+        document.getElementById('nextBtn').addEventListener('click', () => go(idx + 1));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') go(idx + 1);
+            if (e.key === 'ArrowLeft') go(idx - 1);
+        });
+
+        render();
+    </script>
+
+</body>
+
+</html>
